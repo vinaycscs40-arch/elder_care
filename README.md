@@ -11,6 +11,20 @@ This project was bootstrapped with [Create React App](https://github.com/faceboo
 
 The home reminders, medicine list, daily activities, family contacts, and health diary are synced to `user_app_data` and protected by RLS so authenticated users can access only their own rows. A user-specific browser cache is also used for offline fallback. Existing unscoped `localStorage` entries are not imported automatically.
 
+## Render deployment
+
+1. Push this repository to GitHub.
+2. In Render, create a **Blueprint** using the repository’s `render.yaml`, or create a Python Web Service with:
+   - Root directory: `backend`
+   - Build command: `python -m pip install --upgrade pip && python -m pip install -r requirements.txt`
+   - Start command: `python -m uvicorn main:app --host 0.0.0.0 --port $PORT`
+   - Health check: `/api/health`
+3. Set `AI_PROVIDER=gemini`, `GEMINI_API_KEY`, `GEMINI_MODEL_ID=gemini-3.5-flash-lite`, and `ALLOWED_ORIGINS` to the exact frontend production URL.
+4. Keep `DISABLE_DOCS=true` and `MCP_ENABLED=false` for production.
+5. Deploy, wait for startup, and open `/api/health`. The endpoint should remain available while provider credentials are not configured.
+
+For a separate React/Vercel deployment, set `REACT_APP_API_URL` to the deployed Render HTTPS URL, rebuild the frontend, and add that exact frontend origin to `ALLOWED_ORIGINS`.
+
 ## Available Scripts
 
 In the project directory, you can run:

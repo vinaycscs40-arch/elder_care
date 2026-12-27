@@ -15,14 +15,15 @@ services:
   - type: web
     name: eldercare-ai-backend
     runtime: python
+    plan: free
     rootDir: backend
-    buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    buildCommand: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
+    startCommand: python -m uvicorn main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/health
     envVars:
-      # Python version — matches the tested local environment
+      # Conservative runtime supported by Render and the pinned dependencies
       - key: PYTHON_VERSION
-        value: "3.14.2"
+        value: "3.12.10"
 
       # Gemini credentials — set manually in Render dashboard (never committed)
       - key: AI_PROVIDER
@@ -30,11 +31,11 @@ services:
       - key: GEMINI_API_KEY
         sync: false
       - key: GEMINI_MODEL_ID
-        sync: false
+        value: "gemini-3.5-flash-lite"
 
       # CORS: set in Render dashboard to your Vercel frontend URL
       - key: ALLOWED_ORIGINS
-        sync: false
+        value: "https://eldercare-qevopbaq0-code-strome.vercel.app"
 
       # Production feature flags (safe to commit — no credentials)
       - key: DISABLE_DOCS

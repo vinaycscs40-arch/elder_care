@@ -61,7 +61,10 @@ _mcp_app = _mcp_module.get_mcp_app()
 _model = None
 
 # ── CORS origins — read from env, default to localhost for local development ──
-_raw_origins = os.getenv("ALLOWED_ORIGINS", "http://localhost:3000")
+_raw_origins = os.getenv(
+    "ALLOWED_ORIGINS",
+    "http://localhost:3000,https://eldercare-qevopbaq0-code-strome.vercel.app",
+)
 ALLOWED_ORIGINS = [o.strip() for o in _raw_origins.split(",") if o.strip()]
 
 # ── API docs — disabled in production via DISABLE_DOCS=true ──────────────────
@@ -89,27 +92,27 @@ async def lifespan(app: FastAPI):
 
     missing = [key for key in required_env if not os.getenv(key)]
     if missing:
-        logger.error(
-            "Server startup failed — missing required environment variables: %s. "
-            "Configure the selected AI provider before starting the service.",
+        logger.warning(
+            "AI provider is not ready — missing environment variables: %s. "
+            "The health endpoint will remain available for deployment checks.",
             ", ".join(missing),
         )
-        raise RuntimeError(
-            f"Missing required environment variables: {', '.join(missing)}"
-        )
+    else:
+        logger.info("All required environment variables are present.")
 
-    logger.info("All required environment variables are present.")
-
-    # 2. Initialise the configured model provider.
-    try:
-        _model = watsonx_client.build_model()
-        logger.info("Configured %s model provider is ready.", provider_name)
-    except Exception as exc:
-        logger.error(
-            "Failed to initialise AI model provider; exception type: %s",
-            type(exc).__name__,
-        )
-        raise RuntimeError("AI model provider initialization failed.") from None
+    # 2. Initialise the configured model provider when configured.
+    if missing:
+        _model = None
+    else:
+        try:
+            _model = watsonx_client.build_model()
+            logger.info("Configured %s model provider is ready.", provider_name)
+        except Exception as exc:
+            _model = None
+            logger.error(
+                "Failed to initialise AI model provider; exception type: %s",
+                type(exc).__name__,
+            )
 
     # 3. Start the MCP session manager only when MCP is enabled.
     if _mcp_module.MCP_ENABLED:
