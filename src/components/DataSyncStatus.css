@@ -1,0 +1,11 @@
+.data-sync-status {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text-muted);
+  background: var(--surface);
+  font-size: .88rem;
+}
+.data-sync-error { border-color: #fecaca; color: #991b1b; background: #fef2f2; }
+.data-sync-saving, .data-sync-loading { border-color: #bfdbfe; color: #1d4ed8; background: #eff6ff; }
