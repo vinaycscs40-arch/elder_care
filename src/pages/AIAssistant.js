@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { getApiBaseUrl } from '../config/api';
 
 const GREET = {
   id: 0, from: 'bot',
-  text: "Hello! 👋 I'm your ElderCare AI companion powered by Meta Llama 3.3 70B via IBM watsonx.ai. I'm here to help you with health tips, reminders, and friendly conversation. What can I help you with today?",
+  text: "Hello! 👋 I'm your ElderCare AI companion. I'm here to help you with general health tips, medicine reminders, and friendly conversation. What can I help you with today?",
   time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
 };
 
@@ -53,7 +54,8 @@ export default function AIAssistant() {
   const fetchReply = async (userText, history, thinkingId) => {
     setLoading(true);
     try {
-      const res = await fetch(`${process.env.REACT_APP_API_URL || ''}/api/chat`, {
+      const apiBaseUrl = getApiBaseUrl();
+      const res = await fetch(`${apiBaseUrl}/api/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: userText, history }),
@@ -93,7 +95,7 @@ export default function AIAssistant() {
           {
             id: Date.now(),
             from: 'bot',
-            text: '⚠️ Could not reach the AI assistant. Please check that the backend server is running on port 8000.',
+            text: '⚠️ Could not reach the AI assistant. Please check the AI backend connection and try again.',
             time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           },
         ];

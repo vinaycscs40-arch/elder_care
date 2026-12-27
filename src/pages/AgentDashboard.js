@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { getApiBaseUrl } from '../config/api';
 
 // ── Agent colour map — matches the three agent names returned by the backend ──
 const AGENT_COLOURS = {
@@ -89,7 +90,8 @@ export default function AgentDashboard() {
   const fetchAgentReply = async (userText, history, thinkingId) => {
     setLoading(true);
     try {
-      const res = await fetch(`${process.env.REACT_APP_API_URL || ''}/api/agents/run`, {
+      const apiBaseUrl = getApiBaseUrl();
+      const res = await fetch(`${apiBaseUrl}/api/agents/run`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: userText, history }),

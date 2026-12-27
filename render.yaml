@@ -5,10 +5,9 @@
 # so Render prompts for their values in the dashboard — they are never stored here.
 #
 # After connecting this repo to Render, set the following in the Render dashboard:
-#   WATSONX_API_KEY      — your IBM Cloud API key
-#   WATSONX_URL          — your watsonx regional endpoint URL
-#   WATSONX_PROJECT_ID   — your watsonx project ID
-#   WATSONX_MODEL_ID     — meta-llama/llama-3-3-70b-instruct
+#   AI_PROVIDER          — gemini (or watsonx)
+#   GEMINI_API_KEY       — your Google Gemini API key
+#   GEMINI_MODEL_ID      — for example, gemini-3.5-flash-lite
 #   ALLOWED_ORIGINS      — https://eldercare-qevopbaq0-code-strome.vercel.app
 #                          (add your stable Vercel production URL when available)
 
@@ -25,14 +24,12 @@ services:
       - key: PYTHON_VERSION
         value: "3.14.2"
 
-      # IBM watsonx.ai credentials — set manually in Render dashboard (never committed)
-      - key: WATSONX_API_KEY
+      # Gemini credentials — set manually in Render dashboard (never committed)
+      - key: AI_PROVIDER
+        value: "gemini"
+      - key: GEMINI_API_KEY
         sync: false
-      - key: WATSONX_URL
-        sync: false
-      - key: WATSONX_PROJECT_ID
-        sync: false
-      - key: WATSONX_MODEL_ID
+      - key: GEMINI_MODEL_ID
         sync: false
 
       # CORS: set in Render dashboard to your Vercel frontend URL
